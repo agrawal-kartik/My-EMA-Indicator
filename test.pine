@@ -1,0 +1,48 @@
+
+ //@version=6
+indicator("EMA RSI Crossover Signals", overlay=true)
+
+// Inputs
+fastLength = input.int(20, "Fast EMA")
+slowLength = input.int(50, "Slow EMA")
+rsiLength = input.int(14, "RSI Period")
+
+// Calculations
+ema20 = ta.ema(close, fastLength)
+ema50 = ta.ema(close, slowLength)
+rsiValue = ta.rsi(close, rsiLength)
+
+// EMA crossover
+emaBuy = ta.crossover(ema20, ema50)
+emaSell = ta.crossunder(ema20, ema50)
+
+// RSI confirmation
+buySignal = emaBuy and rsiValue > 50
+sellSignal = emaSell and rsiValue < 50
+
+// EMA plots
+plot(ema20, "EMA 20", color=color.green, linewidth=2)
+plot(ema50, "EMA 50", color=color.red, linewidth=2)
+
+// BUY label on EMA crossover
+plotshape(buySignal, title="BUY",
+     style=shape.labelup,
+     location=location.belowbar,
+     color=color.green,
+     text="BUY",
+     textcolor=color.white)
+
+// SELL label on EMA crossover
+plotshape(sellSignal, title="SELL",
+     style=shape.labeldown,
+     location=location.abovebar,
+     color=color.red,
+     text="SELL",
+     textcolor=color.white)
+
+// Alerts
+alertcondition(buySignal, title="BUY Alert",
+     message="EMA bullish crossover with RSI confirmation")
+
+alertcondition(sellSignal, title="SELL Alert",
+     message="EMA bearish crossover with RSI confirmation")
